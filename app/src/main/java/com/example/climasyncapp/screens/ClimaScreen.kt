@@ -1,6 +1,7 @@
 package com.example.climasyncapp.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -36,13 +38,18 @@ import com.example.climasyncapp.ui.theme.ClimaSyncAppTheme
 import com.example.climasyncapp.ui.theme.SkyBlue
 
 @Composable
-fun ClimaScreen(innerPadding : PaddingValues) {
+fun ClimaScreen(
+    innerPadding : PaddingValues,
+    onSpinClick : (String) -> Unit = { },
+    onDisconnect : () -> Unit = {  }
+) {
     val colors = MaterialTheme.colorScheme
-    var isOn by remember { mutableStateOf(false) }
-
-    val circleColor = if (isOn) SkyBlue else Color(0xFFB0B0B0)
-    val circleTextColor = if (isOn) Color.White else Color.White
-
+    var isOn by remember {
+        mutableStateOf(false)
+    }
+    var isConnected by remember {
+        mutableStateOf(false)
+    }
     Column(
         modifier = Modifier
             .padding(innerPadding)
@@ -78,6 +85,60 @@ fun ClimaScreen(innerPadding : PaddingValues) {
                 title = "Humedad",
                 value = 24.0,
                 unit = "%"
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .size(200.dp)
+                .clip(CircleShape)
+                .background(if(isOn) SkyBlue else Color.Gray)
+                .clickable{
+                    isOn = !isOn
+                    if(isOn){
+                        onSpinClick("1")
+                    }
+                    else{
+                        onSpinClick("0")
+                    }
+                },
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+
+        ) {
+            Text(
+                text = if(isOn) "ON" else "OFF",
+                fontSize = 36.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+            Text(
+                text = "Ventilador",
+                fontSize = 14.sp,
+                color = Color.White.copy(alpha = 0.8f)
+            )
+        }
+
+        Text(
+            text = if(isConnected) "Conectado" else "Desconectado"
+        )
+
+        Button(
+            onClick = {
+                if(isConnected){
+                    onDisconnect()
+                }
+                else{
+
+                }
+                isConnected = !isConnected
+            },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if(!isConnected) colors.primary else Color.Red.copy(alpha = 0.6f)
+            )
+        ) {
+            Text(
+                text = if(isConnected) "Desconectarse" else "Conectarse"
             )
         }
 
