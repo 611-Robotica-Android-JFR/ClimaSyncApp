@@ -41,7 +41,10 @@ import com.example.climasyncapp.ui.theme.SkyBlue
 fun ClimaScreen(
     innerPadding : PaddingValues,
     onSpinClick : (String) -> Unit = { },
-    onDisconnect : () -> Unit = {  }
+    onDisconnect : () -> Unit = {  },
+    onConnect: () -> Boolean = { false },
+    temp: Double = 0.0,
+    hum: Double = 0.0
 ) {
     val colors = MaterialTheme.colorScheme
     var isOn by remember {
@@ -77,13 +80,13 @@ fun ClimaScreen(
             SensorTag(
                 modifier = Modifier.weight(1f),
                 title = "Temperatura",
-                value = 24.0,
+                value = temp,
                 unit = "°C"
             )
             SensorTag(
                 modifier = Modifier.weight(1f),
                 title = "Humedad",
-                value = 24.0,
+                value = hum,
                 unit = "%"
             )
         }
@@ -129,7 +132,7 @@ fun ClimaScreen(
                     onDisconnect()
                 }
                 else{
-
+                    onConnect()
                 }
                 isConnected = !isConnected
             },
